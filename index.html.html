@@ -1,0 +1,1818 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador Interactivo · Publicar en GitHub Pages</title>
+<style>
+:root{
+  --bg-canvas:#0d1117;
+  --bg-header:#010409;
+  --bg-subtle:#161b22;
+  --bg-inset:#010409;
+  --bg-hover:#1f242c;
+  --border:#30363d;
+  --border-muted:#21262d;
+  --fg-default:#f0f6fc;
+  --fg-muted:#9198a1;
+  --fg-subtle:#6e7681;
+  --accent-fg:#4493f8;
+  --accent-emphasis:#1f6feb;
+  --success-fg:#3fb950;
+  --success-btn:#238636;
+  --success-btn-hover:#2ea043;
+  --danger-fg:#f85149;
+  --danger-subtle:rgba(248,81,73,.12);
+  --warn-fg:#d29922;
+  --warn-subtle:rgba(187,128,9,.15);
+  --accent-subtle:rgba(56,139,253,.14);
+  --btn-bg:#21262d;
+  --btn-border:rgba(240,246,252,.12);
+  --btn-hover:#30363d;
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --guide-glow:#58a6ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg-canvas);color:var(--fg-default);font-family:var(--font-sans);font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent-fg);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ===== Barra superior del navegador simulado ===== */
+.sim-chrome{
+  position:sticky;top:0;z-index:60;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:8px 14px;background:#0a0d12;border-bottom:1px solid #262c36;
+  font-size:12px;
+}
+.sim-dots{display:flex;align-items:center;gap:6px}
+.sim-dot{width:10px;height:10px;border-radius:50%;background:#30363d}
+.sim-dot.r{background:#f85149}.sim-dot.y{background:#d29922}.sim-dot.g{background:#3fb950}
+.sim-urlbar{
+  flex:1;max-width:640px;display:flex;align-items:center;gap:8px;
+  background:#161b22;border:1px solid var(--border);border-radius:999px;
+  padding:4px 12px;color:var(--fg-muted);font-family:var(--font-mono);font-size:12px;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.sim-urlbar .lock{color:var(--success-fg);display:inline-flex;align-items:center;flex:none}
+.sim-urlbar span.url-text{overflow:hidden;text-overflow:ellipsis}
+.sim-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sim-badge{
+  background:rgba(68,147,248,.14);color:#79c0ff;border:1px solid rgba(68,147,248,.35);
+  border-radius:999px;padding:3px 10px;font-weight:600;font-size:11px;white-space:nowrap;
+}
+.sim-btn{
+  background:var(--btn-bg);border:1px solid var(--border);color:var(--fg-default);
+  border-radius:6px;padding:4px 10px;font-size:12px;font-weight:500;
+  display:inline-flex;align-items:center;gap:5px;transition:.15s;
+}
+.sim-btn:hover{background:var(--btn-hover)}
+.sim-btn.active{background:rgba(31,111,235,.2);border-color:var(--accent-fg);color:#79c0ff}
+.sim-user-chip{
+  display:inline-flex;align-items:center;gap:6px;background:#161b22;
+  border:1px solid var(--border);border-radius:6px;padding:2px 8px;color:var(--fg-muted);
+}
+.sim-user-chip input{
+  background:transparent;border:0;color:var(--fg-default);width:128px;font-size:12px;outline:none;
+}
+
+/* ===== Header global de GitHub ===== */
+.gh-header{
+  background:var(--bg-header);border-bottom:1px solid var(--border);
+  padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.gh-header-left{display:flex;align-items:center;gap:12px;min-width:0}
+.gh-icon-btn{
+  width:32px;height:32px;border-radius:6px;border:1px solid var(--border);
+  background:transparent;color:var(--fg-muted);display:inline-flex;align-items:center;justify-content:center;
+  position:relative;flex:none;
+}
+.gh-icon-btn:hover{background:var(--bg-hover);color:var(--fg-default)}
+.gh-logo{display:inline-flex;align-items:center;color:var(--fg-default);flex:none}
+.gh-crumb{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gh-crumb strong{font-weight:600;color:var(--fg-default)}
+.gh-crumb span.sep{color:var(--fg-subtle)}
+.gh-header-right{display:flex;align-items:center;gap:8px;position:relative}
+.gh-search-fake{
+  display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:6px;
+  padding:5px 10px;color:var(--fg-muted);font-size:12px;min-width:190px;background:transparent;
+}
+.gh-search-fake kbd{
+  margin-left:auto;border:1px solid var(--border);border-radius:4px;padding:0 5px;
+  font-size:11px;font-family:var(--font-mono);color:var(--fg-muted);
+}
+.gh-plus-wrap{position:relative}
+.gh-plus-btn{
+  height:32px;padding:0 9px;border-radius:6px;border:1px solid var(--border);
+  background:transparent;color:var(--fg-muted);display:inline-flex;align-items:center;gap:4px;
+}
+.gh-plus-btn:hover{background:var(--bg-hover);color:var(--fg-default)}
+.gh-dropdown{
+  position:absolute;right:0;top:38px;min-width:196px;z-index:40;
+  background:#161b22;border:1px solid var(--border);border-radius:8px;
+  box-shadow:0 8px 24px rgba(1,4,9,.75);padding:6px;display:none;
+}
+.gh-dropdown.open{display:block}
+.gh-dropdown button{
+  width:100%;text-align:left;background:transparent;border:0;border-radius:6px;
+  padding:7px 10px;color:var(--fg-default);font-size:13px;display:flex;align-items:center;gap:8px;
+}
+.gh-dropdown button:hover{background:var(--accent-emphasis);color:#fff}
+.gh-avatar{
+  width:30px;height:30px;border-radius:50%;border:1px solid var(--border);
+  background:radial-gradient(circle at 35% 30%,#3b4b63,#0d1117 70%);
+  display:grid;place-items:center;font-weight:700;font-size:11px;color:#c9d1d9;flex:none;
+}
+.gh-dot-blue{
+  position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;
+  background:#1f6feb;border:2px solid var(--bg-header);
+}
+
+/* ===== Botones estilo Primer ===== */
+.btn-gh{
+  background:var(--btn-bg);border:1px solid var(--btn-border);color:var(--fg-default);
+  border-radius:6px;padding:6px 14px;font-size:13px;font-weight:500;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;
+}
+.btn-gh:hover:not(:disabled){background:var(--btn-hover);border-color:#8b949e}
+.btn-gh:disabled{opacity:.48;cursor:not-allowed}
+.btn-gh.primary{background:var(--success-btn);border-color:rgba(240,246,252,.14);color:#fff;font-weight:600}
+.btn-gh.primary:hover:not(:disabled){background:var(--success-btn-hover)}
+.btn-gh.danger{background:transparent;border-color:var(--border);color:var(--danger-fg)}
+.btn-gh.danger:hover{background:var(--danger-subtle);border-color:var(--danger-fg)}
+.btn-gh.sm{padding:4px 10px;font-size:12px}
+
+/* ===== Barra de pestañas del repositorio ===== */
+.gh-reponav{
+  background:var(--bg-header);border-bottom:1px solid var(--border);
+  padding:0 24px;display:flex;align-items:center;gap:4px;overflow-x:auto;
+}
+.gh-tab{
+  position:relative;background:transparent;border:0;color:var(--fg-muted);
+  padding:10px 12px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:7px;
+  white-space:nowrap;border-radius:6px 6px 0 0;
+}
+.gh-tab:hover{color:var(--fg-default);background:rgba(177,186,196,.08)}
+.gh-tab.active{color:var(--fg-default);font-weight:600}
+.gh-tab.active::after{
+  content:"";position:absolute;left:8px;right:8px;bottom:0;height:2px;background:#f78166;border-radius:2px;
+}
+
+/* ===== Contenedores y vistas ===== */
+.main-stage{min-height:calc(100vh - 102px);padding-bottom:240px}
+.view{display:none}
+.view.active{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* Vista 1: Dashboard */
+.dash-layout{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 102px)}
+.dash-sidebar{border-right:1px solid var(--border);padding:18px 16px;background:var(--bg-canvas)}
+.dash-nav-item{
+  display:flex;align-items:center;justify-content:space-between;padding:7px 10px;
+  border-radius:6px;color:var(--fg-default);font-size:14px;margin-bottom:4px;
+}
+.dash-nav-item.active{background:#161b22;font-weight:600;border-left:3px solid var(--accent-fg)}
+.dash-repos-head{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px}
+.dash-repos-head h3{margin:0;font-size:13px;font-weight:600;color:var(--fg-default)}
+.dash-repo-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.dash-repo-link{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--fg-default);padding:3px 4px;border-radius:4px}
+.dash-repo-link:hover{background:var(--bg-subtle)}
+.dash-main{padding:26px 32px;max-width:920px}
+.dash-greeting{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.dash-greeting h1{margin:0;font-size:24px;font-weight:600}
+.dash-prompt{
+  border:1px solid var(--border);border-radius:12px;background:var(--bg-subtle);padding:14px 16px;margin-bottom:18px;
+}
+.dash-prompt-placeholder{color:var(--fg-subtle);font-size:14px;margin-bottom:14px}
+.dash-prompt-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dash-chip{
+  border:1px solid var(--border);background:var(--bg-canvas);border-radius:6px;padding:4px 10px;
+  font-size:12px;color:var(--fg-muted);display:inline-flex;align-items:center;gap:6px;
+}
+.dash-card{
+  border:1px solid var(--border);border-radius:8px;background:var(--bg-subtle);padding:16px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+
+/* Vista 2: Create New Repository */
+.new-wrap{max-width:740px;margin:28px auto;padding:0 20px}
+.new-head{border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:20px}
+.new-head h1{margin:0 0 4px;font-size:22px;font-weight:600}
+.new-head p{margin:0;color:var(--fg-muted);font-size:13px}
+.new-step{display:flex;gap:14px;margin-bottom:22px}
+.step-num{
+  width:24px;height:24px;border-radius:50%;background:#21262d;border:1px solid var(--border);
+  display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--fg-muted);flex:none;margin-top:2px;
+}
+.new-step-body{flex:1}
+.new-step-body h2{margin:0 0 12px;font-size:16px;font-weight:600}
+.owner-repo-row{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.field-group{display:flex;flex-direction:column;gap:6px}
+.field-group label{font-size:13px;font-weight:600}
+.input-gh{
+  background:var(--bg-inset);border:1px solid var(--border);border-radius:6px;
+  padding:6px 12px;color:var(--fg-default);font-size:14px;outline:none;transition:.15s;
+}
+.input-gh:focus{border-color:var(--accent-fg);box-shadow:0 0 0 2px rgba(68,147,248,.25)}
+.owner-pill{
+  background:#21262d;border:1px solid var(--border);border-radius:6px;padding:6px 12px;
+  display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;
+}
+.repo-avail{font-size:12px;margin-top:4px;display:flex;align-items:center;gap:5px;min-height:18px}
+.repo-avail.ok{color:var(--success-fg)}
+.repo-avail.err{color:var(--danger-fg)}
+.quick-fill{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.config-box{border:1px solid var(--border);border-radius:8px;background:var(--bg-canvas);overflow:hidden}
+.config-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;
+  border-bottom:1px solid var(--border-muted);
+}
+.config-row:last-child{border-bottom:0}
+.config-row strong{display:block;font-size:13px}
+.config-row small{color:var(--fg-muted);font-size:12px}
+.vis-group{display:flex;gap:6px}
+.vis-btn{
+  border:1px solid var(--border);background:#21262d;color:var(--fg-muted);border-radius:6px;
+  padding:5px 12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;
+}
+.vis-btn.selected{border-color:var(--accent-fg);background:var(--accent-subtle);color:var(--fg-default)}
+.vis-alert{
+  margin-top:10px;padding:10px 12px;border-radius:6px;border:1px solid rgba(248,81,73,.4);
+  background:var(--danger-subtle);color:#ffa198;font-size:12px;display:none;
+}
+.vis-alert.show{display:block}
+.new-footer{display:flex;justify-content:flex-end;padding-top:14px;border-top:1px solid var(--border)}
+
+/* Vista 3: Repositorio vacío (Quick setup) */
+.repo-wrap{max-width:1080px;margin:20px auto;padding:0 24px}
+.empty-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.empty-card{border:1px solid var(--border);border-radius:6px;padding:18px;background:var(--bg-canvas)}
+.empty-card h3{margin:0 0 6px;font-size:15px}
+.empty-card p{margin:0 0 12px;color:var(--fg-muted);font-size:13px}
+.qs-box{border:1px solid rgba(56,139,253,.35);border-radius:6px;overflow:hidden;margin-bottom:16px}
+.qs-top{background:#0d1b2a;padding:18px 20px;border-bottom:1px solid var(--border)}
+.qs-top h2{margin:0 0 12px;font-size:17px}
+.qs-url-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.qs-url-input{
+  flex:1;min-width:240px;background:var(--bg-inset);border:1px solid var(--border);
+  border-radius:6px;padding:5px 10px;font-family:var(--font-mono);font-size:12px;color:var(--fg-muted);
+}
+.qs-hint{margin:0;font-size:13px;color:var(--fg-muted)}
+.qs-cli{padding:18px 20px;background:var(--bg-canvas)}
+.qs-cli h3{margin:0 0 10px;font-size:15px}
+.qs-cli pre{
+  margin:0;background:var(--bg-subtle);border:1px solid var(--border);border-radius:6px;
+  padding:12px 14px;font-family:var(--font-mono);font-size:12px;color:#c9d1d9;overflow-x:auto;
+}
+.upload-link-btn{
+  background:transparent;border:0;padding:1px 4px;border-radius:4px;color:var(--accent-fg);
+  font-weight:600;text-decoration:underline;cursor:pointer;
+}
+
+/* Vista 4: Upload files */
+.upload-wrap{max-width:920px;margin:20px auto;padding:0 24px}
+.upload-crumb{margin-bottom:12px;font-size:16px;font-weight:600}
+.dropzone{
+  border:2px dashed var(--border);border-radius:6px;background:var(--bg-canvas);
+  padding:42px 20px;text-align:center;transition:.2s;margin-bottom:14px;
+}
+.dropzone.dragover{border-color:var(--accent-fg);background:var(--accent-subtle)}
+.dropzone h3{margin:10px 0 4px;font-size:18px;font-weight:600}
+.dropzone p{margin:0;color:var(--fg-muted);font-size:13px}
+.choose-btn{
+  background:transparent;border:0;color:var(--accent-fg);font-weight:600;padding:2px 4px;border-radius:4px;
+}
+.choose-btn:hover{text-decoration:underline}
+.uploaded-list{margin-bottom:16px;display:flex;flex-direction:column;gap:8px}
+.file-pill{
+  border:1px solid var(--border);border-radius:6px;background:var(--bg-subtle);
+  padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.file-pill-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rename-callout{
+  border:1px solid rgba(210,153,34,.5);background:var(--warn-subtle);border-radius:6px;
+  padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.rename-callout.ok{border-color:rgba(63,185,80,.45);background:rgba(46,160,67,.12)}
+.commit-box{
+  border:1px solid var(--border);border-radius:6px;background:var(--bg-canvas);padding:16px;
+}
+.commit-box h3{margin:0 0 10px;font-size:15px}
+.commit-actions{display:flex;gap:8px;margin-top:14px}
+
+/* Vista 5: Repo Code View */
+.repo-titlebar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border-muted)}
+.repo-title-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.repo-title-left h1{margin:0;font-size:20px;font-weight:600}
+.label-public{
+  border:1px solid var(--border);border-radius:999px;padding:1px 8px;font-size:12px;color:var(--fg-muted);font-weight:500;
+}
+.repo-actions{display:flex;gap:8px;flex-wrap:wrap}
+.code-grid{display:grid;grid-template-columns:1fr 270px;gap:22px}
+.branch-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.file-box{border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:16px}
+.file-box-head{
+  background:var(--bg-subtle);padding:10px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--fg-muted);
+}
+.file-row{
+  padding:10px 14px;display:grid;grid-template-columns:1.2fr 1.6fr auto;gap:12px;align-items:center;
+  background:var(--bg-canvas);font-size:13px;
+}
+.file-row:hover{background:var(--bg-subtle)}
+.readme-cta{
+  border:1px solid var(--border);border-radius:6px;padding:28px 20px;text-align:center;background:var(--bg-canvas);
+}
+.about-side h4{margin:0 0 8px;font-size:14px}
+.about-side p{margin:0 0 14px;color:var(--fg-muted);font-size:13px;font-style:italic}
+.about-meta{display:flex;flex-direction:column;gap:8px;color:var(--fg-muted);font-size:12px;padding-bottom:14px;border-bottom:1px solid var(--border-muted);margin-bottom:14px}
+
+/* Vista 6 & 7: Settings > Pages */
+.settings-grid{display:grid;grid-template-columns:250px 1fr;gap:24px;max-width:1080px;margin:22px auto;padding:0 24px}
+.settings-nav{display:flex;flex-direction:column;gap:2px}
+.settings-group{font-size:11px;font-weight:600;color:var(--fg-muted);padding:12px 10px 4px;text-transform:uppercase;letter-spacing:.03em}
+.s-item{
+  background:transparent;border:0;text-align:left;padding:7px 10px;border-radius:6px;
+  color:var(--fg-default);font-size:13px;display:flex;align-items:center;gap:8px;position:relative;
+}
+.s-item:hover{background:var(--bg-subtle)}
+.s-item.active{background:var(--bg-subtle);font-weight:600}
+.s-item.active::before{
+  content:"";position:absolute;left:-6px;top:6px;bottom:6px;width:4px;border-radius:4px;background:var(--accent-fg);
+}
+.settings-main h1{margin:0 0 8px;font-size:24px;font-weight:400;padding-bottom:8px;border-bottom:1px solid var(--border-muted)}
+.settings-main h2{margin:20px 0 6px;font-size:19px;font-weight:400}
+.settings-main h3{margin:14px 0 4px;font-size:14px;font-weight:600}
+.pages-live-card{
+  border:1px solid var(--border);border-radius:6px;background:var(--bg-subtle);padding:16px 18px;margin:14px 0 18px;
+}
+.pages-live-card.deploying{border-color:rgba(210,153,34,.5);background:rgba(187,128,9,.08)}
+.pages-live-card.ready{border-color:rgba(63,185,80,.45)}
+.pages-live-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.branch-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.select-gh{
+  background:#21262d;border:1px solid var(--border);border-radius:6px;padding:6px 12px;
+  color:var(--fg-default);font-size:13px;outline:none;
+}
+.select-gh:focus{border-color:var(--accent-fg)}
+.spinner{
+  width:14px;height:14px;border:2px solid rgba(255,255,255,.2);border-top-color:#d29922;
+  border-radius:50%;display:inline-block;animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Vista 8: Live Site Preview (Feedback Escape Room 3D) */
+.live-preview-shell{
+  max-width:1060px;margin:20px auto;padding:0 20px;
+}
+.live-banner-ok{
+  border:1px solid rgba(63,185,80,.45);background:rgba(46,160,67,.12);border-radius:8px;
+  padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.escape-mock{
+  border:1px solid #2b2b2b;border-radius:10px;overflow:hidden;
+  background:radial-gradient(ellipse at 30% 20%,#1b1b1b,#060606 70%);
+  box-shadow:0 20px 50px rgba(0,0,0,.6);
+}
+.escape-grid{
+  display:grid;grid-template-columns:1.25fr 1fr;min-height:390px;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:56px 56px;
+}
+.escape-left{padding:38px 36px;display:flex;flex-direction:column;justify-content:center}
+.escape-left small{font-size:10px;letter-spacing:.28em;color:#D7193F;font-weight:800}
+.escape-left h2{
+  margin:12px 0 0;font-family:Impact,"Arial Narrow Bold",sans-serif;
+  font-size:clamp(42px,6vw,74px);line-height:.88;text-transform:uppercase;color:#fff;font-weight:400;
+}
+.escape-left h2 span{color:#D7193F;display:block}
+.escape-right{background:#1c1c1c;padding:28px;display:flex;flex-direction:column;gap:12px}
+.escape-right p{margin:0;color:#d6d6d6;font-size:13px;line-height:1.5}
+.escape-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}
+.escape-meta div{border:1px solid #333;padding:8px 10px;font-size:11px;color:#bbb}
+.escape-meta b{display:block;font-size:16px;color:#fff;font-family:Impact,"Arial Narrow Bold",sans-serif;letter-spacing:.03em}
+.escape-cta{
+  margin-top:auto;border:0;background:#D7193F;color:#fff;padding:13px 18px;
+  font-family:Impact,"Arial Narrow Bold",sans-serif;font-size:19px;letter-spacing:.05em;
+  text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;
+}
+.summary-card{
+  margin-top:18px;border:1px solid var(--border);border-radius:8px;background:var(--bg-subtle);padding:18px 20px;
+}
+.summary-card h3{margin:0 0 10px;font-size:16px}
+.summary-list{margin:0;padding-left:18px;color:var(--fg-muted);display:grid;gap:6px;font-size:13px}
+
+/* ===== Resaltado guiado del tutorial ===== */
+.guide-target{
+  position:relative;z-index:12;
+  box-shadow:0 0 0 2px #0d1117,0 0 0 4px var(--guide-glow),0 0 18px rgba(88,166,255,.65) !important;
+  animation:guidePulse 1.6s infinite;
+}
+@keyframes guidePulse{
+  0%,100%{box-shadow:0 0 0 2px #0d1117,0 0 0 4px #58a6ff,0 0 14px rgba(88,166,255,.55)}
+  50%{box-shadow:0 0 0 2px #0d1117,0 0 0 6px #79c0ff,0 0 24px rgba(88,166,255,.9)}
+}
+body.free-mode .guide-target{box-shadow:none !important;animation:none !important}
+.guide-hint-pill{
+  position:fixed;z-index:55;pointer-events:none;
+  background:#1f6feb;color:#fff;border:1px solid #79c0ff;border-radius:999px;
+  padding:4px 10px;font-size:11px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.5);
+  display:none;white-space:nowrap;
+}
+.guide-hint-pill.show{display:block}
+body.free-mode .guide-hint-pill{display:none !important}
+
+/* ===== Panel flotante del tutorial ===== */
+.tutor-panel{
+  position:fixed;left:16px;top:112px;z-index:70;width:min(320px,calc(100vw - 24px));
+  background:#161b22eb;border:1px solid #3d444d;border-radius:12px;
+  box-shadow:0 14px 34px rgba(0,0,0,.68);backdrop-filter:blur(8px);overflow:hidden;
+  transition:left .26s cubic-bezier(.2,.8,.2,1),top .26s cubic-bezier(.2,.8,.2,1);
+}
+.tutor-panel.dragging{transition:none;user-select:none;box-shadow:0 20px 44px rgba(0,0,0,.85);border-color:var(--accent-fg)}
+.tutor-head{
+  padding:9px 11px;background:#0d1117;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  cursor:grab;touch-action:none;
+}
+.tutor-panel.dragging .tutor-head{cursor:grabbing}
+.tutor-head-left{display:flex;align-items:center;gap:7px;min-width:0}
+.tutor-grip{color:var(--fg-subtle);font-size:13px;line-height:1;letter-spacing:-1px;flex:none}
+.tutor-head-btns{display:flex;align-items:center;gap:4px;flex:none}
+.tutor-step-badge{
+  background:var(--accent-emphasis);color:#fff;border-radius:999px;
+  padding:2px 8px;font-size:11px;font-weight:700;white-space:nowrap;
+}
+.tutor-title{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tutor-body{padding:11px 12px}
+.tutor-panel.minimized .tutor-body{display:none}
+.tutor-prog{height:4px;background:#21262d;border-radius:4px;overflow:hidden;margin-bottom:8px}
+.tutor-prog i{display:block;height:100%;background:linear-gradient(90deg,#1f6feb,#3fb950);transition:width .3s}
+.tutor-dots{display:flex;gap:4px;margin-bottom:8px}
+.t-dot{
+  flex:1;height:6px;border-radius:3px;border:0;background:#21262d;padding:0;
+}
+.t-dot.done{background:var(--success-btn)}
+.t-dot.curr{background:var(--accent-fg)}
+.tutor-desc{margin:0 0 8px;font-size:12.5px;color:var(--fg-default);line-height:1.42}
+.tutor-why{
+  border-left:3px solid var(--accent-fg);background:var(--accent-subtle);
+  padding:7px 9px;border-radius:0 6px 6px 0;font-size:11.5px;color:#c9d1d9;margin-bottom:10px;
+}
+.tutor-why strong{color:#79c0ff;display:block;margin-bottom:2px;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
+.tutor-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+
+/* Toast educativo */
+.sim-toast{
+  position:fixed;left:50%;top:54px;transform:translate(-50%,-10px);z-index:80;
+  background:#161b22;border:1px solid var(--warn-fg);color:var(--fg-default);
+  border-radius:8px;padding:9px 14px;font-size:13px;box-shadow:0 10px 28px rgba(0,0,0,.6);
+  opacity:0;pointer-events:none;transition:.25s;max-width:min(520px,92vw);
+}
+.sim-toast.show{opacity:1;transform:translate(-50%,0)}
+.sim-toast.ok{border-color:var(--success-fg)}
+
+@media (max-width:860px){
+  .dash-layout,.empty-cards,.code-grid,.settings-grid,.escape-grid{grid-template-columns:1fr}
+  .dash-sidebar{border-right:0;border-bottom:1px solid var(--border)}
+  .gh-search-fake,.sim-user-chip{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Barra superior del navegador simulado -->
+<div class="sim-chrome">
+  <div class="sim-dots" aria-hidden="true">
+    <span class="sim-dot r"></span><span class="sim-dot y"></span><span class="sim-dot g"></span>
+  </div>
+  <div class="sim-urlbar" title="URL simulada actual">
+    <span class="lock">
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4 4a4 4 0 0 1 8 0v2h.25c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 12.25 15h-8.5A1.75 1.75 0 0 1 2 13.25v-5.5C2 6.784 2.784 6 3.75 6H4Zm8.25 3.5h-8.5a.25.25 0 0 0-.25.25v5.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-5.5a.25.25 0 0 0-.25-.25ZM10.5 6V4a2.5 2.5 0 1 0-5 0v2Z"/></svg>
+    </span>
+    <span class="url-text" id="simUrl">https://github.com/</span>
+  </div>
+  <div class="sim-controls">
+    <span class="sim-badge">SIMULADOR GITHUB PAGES</span>
+    <label class="sim-user-chip" title="Puedes cambiar el usuario simulado">
+      <span>@</span>
+      <input id="simUserInput" value="tu-usuario" aria-label="Usuario de GitHub simulado">
+    </label>
+    <button class="sim-btn active" id="modeBtn" type="button">Modo Guiado: ON</button>
+    <button class="sim-btn" id="resetBtn" type="button">↻ Reiniciar</button>
+  </div>
+</div>
+
+<!-- Header global de GitHub -->
+<header class="gh-header" id="ghHeader">
+  <div class="gh-header-left">
+    <button class="gh-icon-btn" type="button" title="Menú (decorativo)" data-decor="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M1 2.75A.75.75 0 0 1 1.75 2h12.5a.75.75 0 0 1 0 1.5H1.75A.75.75 0 0 1 1 2.75Zm0 5A.75.75 0 0 1 1.75 7h12.5a.75.75 0 0 1 0 1.5H1.75A.75.75 0 0 1 1 7.75ZM1.75 12h12.5a.75.75 0 0 1 0 1.5H1.75a.75.75 0 0 1 0-1.5Z"/></svg>
+    </button>
+    <a href="#dashboard" class="gh-logo" id="logoHome" title="GitHub">
+      <svg width="28" height="28" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
+    </a>
+    <div class="gh-crumb" id="ghCrumb"><strong>Dashboard</strong></div>
+  </div>
+  <div class="gh-header-right">
+    <div class="gh-search-fake" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"/></svg>
+      <span>Type</span><kbd>/</kbd><span>to search</span>
+    </div>
+    <div class="gh-plus-wrap">
+      <button class="gh-plus-btn" id="plusBtn" type="button" title="Crear nuevo..." aria-expanded="false">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M7.75 2a.75.75 0 0 1 .75.75V7h4.25a.75.75 0 0 1 0 1.5H8.5v4.25a.75.75 0 0 1-1.5 0V8.5H2.75a.75.75 0 0 1 0-1.5H7V2.75A.75.75 0 0 1 7.75 2Z"/></svg>
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="m4.427 7.427 3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z"/></svg>
+      </button>
+      <div class="gh-dropdown" id="plusMenu">
+        <button type="button" id="menuNewRepo">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8Z"/></svg>
+          New repository
+        </button>
+      </div>
+    </div>
+    <button class="gh-icon-btn" type="button" data-decor="true" title="Issues">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"/></svg>
+    </button>
+    <button class="gh-icon-btn" type="button" data-decor="true" title="Notificaciones">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 16a2 2 0 0 0 1.985-1.75c.017-.137-.097-.25-.235-.25h-3.5c-.138 0-.252.113-.235.25A2 2 0 0 0 8 16ZM3 5a5 5 0 0 1 10 0v2.947c0 .05.015.098.042.139l1.703 2.555A1.519 1.519 0 0 1 13.482 13H2.518a1.516 1.516 0 0 1-1.263-2.36l1.703-2.554A.255.255 0 0 0 3 7.947Z"/></svg>
+      <span class="gh-dot-blue"></span>
+    </button>
+    <div class="gh-avatar" id="avatarBadge" title="Cuenta gratuita">TU</div>
+  </div>
+</header>
+
+<!-- Subbarra de pestañas del repositorio (visible dentro de un repositorio) -->
+<nav class="gh-reponav" id="repoNav" style="display:none" aria-label="Navegación del repositorio">
+  <button class="gh-tab active" data-tab="code" id="tabCode" type="button">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="m11.28 3.22 4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L13.94 8l-3.72-3.72a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215Zm-6.56 0a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042L2.06 8l3.72 3.72a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L.47 8.53a.75.75 0 0 1 0-1.06Z"/></svg>
+    Code
+  </button>
+  <button class="gh-tab" data-decor="true" type="button">Issues</button>
+  <button class="gh-tab" data-decor="true" type="button">Pull requests</button>
+  <button class="gh-tab" data-decor="true" type="button">Actions</button>
+  <button class="gh-tab" data-decor="true" type="button">Projects</button>
+  <button class="gh-tab" data-decor="true" type="button">Wiki</button>
+  <button class="gh-tab" data-decor="true" type="button">Security and quality</button>
+  <button class="gh-tab" data-decor="true" type="button">Insights</button>
+  <button class="gh-tab" data-tab="settings" id="tabSettings" type="button">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8.2 8.2 0 0 1 .701.031C9.444.095 9.99.645 10.162 1.4l.154.68a.502.502 0 0 0 .647.36l.657-.22a1.75 1.75 0 0 1 1.987.646c.387.523.694 1.1.908 1.714a1.75 1.75 0 0 1-.486 1.91l-.518.458a.5.5 0 0 0 0 .748l.518.458a1.75 1.75 0 0 1 .486 1.91 7.984 7.984 0 0 1-.908 1.714 1.75 1.75 0 0 1-1.987.646l-.657-.22a.502.502 0 0 0-.647.36l-.154.68a1.75 1.75 0 0 1-1.46 1.37A8.2 8.2 0 0 1 8 16a8.2 8.2 0 0 1-.701-.031 1.75 1.75 0 0 1-1.46-1.37l-.154-.68a.502.502 0 0 0-.647-.36l-.657.22a1.75 1.75 0 0 1-1.987-.646 7.984 7.984 0 0 1-.908-1.714 1.75 1.75 0 0 1 .486-1.91l.518-.458a.5.5 0 0 0 0-.748l-.518-.458a1.75 1.75 0 0 1-.486-1.91c.214-.614.521-1.191.908-1.714a1.75 1.75 0 0 1 1.987-.646l.657.22a.502.502 0 0 0 .647-.36l.154-.68A1.75 1.75 0 0 1 7.299.031 8.2 8.2 0 0 1 8 0ZM8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg>
+    Settings
+  </button>
+</nav>
+
+<main class="main-stage">
+
+  <!-- PANTALLA 1: DASHBOARD -->
+  <section class="view active" id="view-dashboard">
+    <div class="dash-layout">
+      <aside class="dash-sidebar">
+        <div class="dash-nav-item active"><span>Home</span><span style="color:var(--accent-fg)">📌</span></div>
+        <div class="dash-nav-item" style="color:var(--fg-muted)"><span>Feed</span><span>📌</span></div>
+        <div class="dash-repos-head">
+          <h3>Top repositories</h3>
+          <button class="btn-gh primary sm" id="btnNewRepo" type="button">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8Z"/></svg>
+            New
+          </button>
+        </div>
+        <input class="input-gh" style="width:100%;font-size:12px;padding:5px 9px" placeholder="Find a repository..." readonly>
+        <div class="dash-repo-list" id="dashRepoList">
+          <div class="dash-repo-link"><span class="gh-avatar js-avatar-sm" style="width:18px;height:18px;font-size:8px">T</span><span><span class="js-user">tu-usuario</span>/mi-primer-sitio</span></div>
+          <div class="dash-repo-link"><span class="gh-avatar js-avatar-sm" style="width:18px;height:18px;font-size:8px">T</span><span><span class="js-user">tu-usuario</span>/portafolio-html</span></div>
+        </div>
+      </aside>
+      <div class="dash-main">
+        <div class="dash-greeting">
+          <svg width="26" height="26" viewBox="0 0 16 16" fill="#c9d1d9"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
+          <h1>Good evening, <span class="js-user">tu-usuario</span>!</h1>
+        </div>
+        <div class="dash-prompt">
+          <div class="dash-prompt-placeholder">Ask anything or type @ to add context</div>
+          <div class="dash-prompt-bar">
+            <span class="dash-chip">💬 Ask</span>
+            <span class="dash-chip">📦 All repositories</span>
+            <span class="dash-chip">🐞 Debug</span>
+            <span class="dash-chip">📝 Write code</span>
+            <span class="dash-chip">🌿 Git</span>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div>
+            <strong style="display:block;font-size:15px">Publica tu primer sitio web gratis con GitHub Pages</strong>
+            <span style="color:var(--fg-muted);font-size:13px">No necesitas instalar Git ni usar consola: puedes crear un repositorio público y subir tu archivo HTML desde el navegador.</span>
+          </div>
+          <button class="btn-gh" id="dashShortcutNew" type="button">Crear repositorio →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 2: CREATE A NEW REPOSITORY -->
+  <section class="view" id="view-new">
+    <div class="new-wrap">
+      <div class="new-head">
+        <h1>Create a new repository</h1>
+        <p>Repositories contain a project's files and version history.</p>
+      </div>
+
+      <div class="new-step">
+        <div class="step-num">1</div>
+        <div class="new-step-body">
+          <h2>General</h2>
+          <div class="owner-repo-row">
+            <div class="field-group">
+              <label>Owner *</label>
+              <div class="owner-pill">
+                <span class="gh-avatar js-avatar-sm" style="width:20px;height:20px;font-size:9px">T</span>
+                <span class="js-user">tu-usuario</span>
+              </div>
+            </div>
+            <span style="margin-top:30px;font-size:18px;color:var(--fg-muted)">/</span>
+            <div class="field-group" style="flex:1;min-width:220px">
+              <label for="repoNameInput">Repository name *</label>
+              <input class="input-gh" id="repoNameInput" placeholder="ej. feedback-escape-room-3d" autocomplete="off">
+              <div class="repo-avail" id="repoAvail"></div>
+              <div class="quick-fill">
+                <span style="font-size:12px;color:var(--fg-muted)">Sugerencia rápida:</span>
+                <button class="sim-btn" id="fillRepoNameBtn" type="button">Usar <code>feedback-escape-room-3d</code></button>
+              </div>
+            </div>
+          </div>
+          <div class="field-group" style="margin-top:14px">
+            <label for="repoDescInput">Description <span style="color:var(--fg-muted);font-weight:400">(opcional)</span></label>
+            <input class="input-gh" id="repoDescInput" placeholder="Ej. Escape room educativo en 3D sobre feedback efectivo">
+          </div>
+        </div>
+      </div>
+
+      <div class="new-step">
+        <div class="step-num">2</div>
+        <div class="new-step-body">
+          <h2>Configuration</h2>
+          <div class="config-box">
+            <div class="config-row">
+              <div>
+                <strong>Choose visibility *</strong>
+                <small>Choose who can see and commit to this repository</small>
+              </div>
+              <div class="vis-group" id="visGroup">
+                <button type="button" class="vis-btn selected" data-vis="public">📖 Public</button>
+                <button type="button" class="vis-btn" data-vis="private">🔒 Private</button>
+              </div>
+            </div>
+            <div class="config-row">
+              <div><strong>Start with a template</strong><small>Templates pre-configure your repository with files.</small></div>
+              <span class="sim-btn" style="cursor:default">No template</span>
+            </div>
+            <div class="config-row">
+              <div><strong>Add README</strong><small>Déjalo apagado para usar la pantalla rápida de subida directa.</small></div>
+              <span class="sim-btn" style="cursor:default">Off</span>
+            </div>
+            <div class="config-row">
+              <div><strong>Add .gitignore</strong><small>No .gitignore</small></div>
+              <span class="sim-btn" style="cursor:default">No .gitignore</span>
+            </div>
+          </div>
+          <div class="vis-alert" id="visAlert">
+            ⚠️ <strong>Cuenta gratuita:</strong> GitHub Pages solo permite publicar sitios gratis desde repositorios <strong>Public</strong>. Cambia la visibilidad a <strong>Public</strong> para continuar.
+          </div>
+        </div>
+      </div>
+
+      <div class="new-footer">
+        <button class="btn-gh primary" id="btnCreateRepo" type="button" disabled>Create repository</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 3: REPOSITORIO VACÍO (QUICK SETUP) -->
+  <section class="view" id="view-empty">
+    <div class="repo-wrap">
+      <div class="empty-cards">
+        <div class="empty-card">
+          <h3>Start coding with Codespaces</h3>
+          <p>Add a README file and start coding in a secure, configurable environment.</p>
+          <button class="btn-gh" data-decor="true" type="button">Create a codespace</button>
+        </div>
+        <div class="empty-card">
+          <h3>Collaborate with your team</h3>
+          <p>Search for people using their GitHub username or email address.</p>
+          <button class="btn-gh" data-decor="true" type="button">Invite collaborators</button>
+        </div>
+      </div>
+
+      <div class="qs-box">
+        <div class="qs-top">
+          <h2>Quick setup — if you've done this kind of thing before</h2>
+          <div class="qs-url-bar">
+            <button class="btn-gh sm" data-decor="true" type="button">Set up in GitHub Desktop</button>
+            <span style="color:var(--fg-muted)">or</span>
+            <span class="btn-gh sm" style="cursor:default">HTTPS</span>
+            <input class="qs-url-input" id="qsGitUrl" readonly value="https://github.com/tu-usuario/feedback-escape-room-3d.git">
+          </div>
+          <p class="qs-hint">
+            Get started by <span style="color:var(--accent-fg)">creating a new file</span> or
+            <button class="upload-link-btn" id="btnGoUpload" type="button">uploading an existing file</button>.
+            We recommend every repository include a README, LICENSE, and .gitignore.
+          </p>
+        </div>
+        <div class="qs-cli">
+          <h3>...or create a new repository on the command line</h3>
+          <pre id="qsCliPre">echo "# feedback-escape-room-3d" &gt;&gt; README.md
+git init
+git add README.md
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/tu-usuario/feedback-escape-room-3d.git
+git push -u origin main</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 4: UPLOAD FILES -->
+  <section class="view" id="view-upload">
+    <div class="upload-wrap">
+      <div class="upload-crumb">
+        <span style="color:var(--accent-fg)" class="js-repo">feedback-escape-room-3d</span> <span style="color:var(--fg-muted)">/</span>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9198a1" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <h3>Drag additional files here to add them to your repository</h3>
+        <p>
+          Or <button class="choose-btn" id="btnChooseFiles" type="button">choose your files</button>
+          <span style="color:var(--fg-subtle)"> (simula seleccionar <code>Feedback_Escape_Room_3D.html</code> o arrastra un <code>.html</code> real)</span>
+        </p>
+        <input type="file" id="realFileInput" accept=".html,.htm" style="display:none">
+      </div>
+
+      <div class="uploaded-list" id="uploadedList"></div>
+
+      <div class="rename-callout" id="renameCallout" style="display:none">
+        <div>
+          <strong id="renameTitle">⚠️ Tu archivo se llama Feedback_Escape_Room_3D.html</strong>
+          <div id="renameDesc" style="font-size:12px;color:var(--fg-muted)">
+            GitHub Pages busca automáticamente un archivo llamado <code>index.html</code> como página principal. Renómbralo antes de hacer commit.
+          </div>
+        </div>
+        <button class="btn-gh primary sm" id="btnRenameIndex" type="button">Renombrar a index.html</button>
+      </div>
+
+      <div class="commit-box">
+        <h3>Commit changes</h3>
+        <input class="input-gh" id="commitMsgInput" style="width:100%;margin-bottom:10px" value="Add files via upload">
+        <textarea class="input-gh" rows="3" style="width:100%;resize:vertical" placeholder="Add an optional extended description..."></textarea>
+        <div class="commit-actions">
+          <button class="btn-gh primary" id="btnCommitChanges" type="button" disabled>Commit changes</button>
+          <button class="btn-gh danger" id="btnCancelUpload" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 5: CODE VIEW (ARCHIVO COMMITTEADO) -->
+  <section class="view" id="view-code">
+    <div class="repo-wrap">
+      <div class="repo-titlebar">
+        <div class="repo-title-left">
+          <span class="gh-avatar js-avatar-sm" style="width:24px;height:24px;font-size:10px">T</span>
+          <h1 class="js-repo">feedback-escape-room-3d</h1>
+          <span class="label-public">Public</span>
+        </div>
+        <div class="repo-actions">
+          <button class="btn-gh sm" data-decor="true" type="button">📌 Pin</button>
+          <button class="btn-gh sm" data-decor="true" type="button">👁 Watch 0</button>
+          <button class="btn-gh sm" data-decor="true" type="button">⑂ Fork 0</button>
+          <button class="btn-gh sm" data-decor="true" type="button">☆ Star 0</button>
+        </div>
+      </div>
+
+      <div class="code-grid">
+        <div>
+          <div class="branch-toolbar">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="btn-gh sm" style="cursor:default">🌿 main ▾</span>
+              <span style="color:var(--fg-muted);font-size:12px">1 Branch · 0 Tags</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button class="btn-gh sm" data-decor="true" type="button">Go to file</button>
+              <button class="btn-gh primary sm" data-decor="true" type="button">&lt;&gt; Code ▾</button>
+            </div>
+          </div>
+
+          <div class="file-box">
+            <div class="file-box-head">
+              <div><strong style="color:var(--fg-default)" class="js-user">tu-usuario</strong> <span id="commitSummary">Add files via upload</span></div>
+              <div><code>d3c2fff</code> · now · 1 Commit</div>
+            </div>
+            <div class="file-row">
+              <div style="display:flex;align-items:center;gap:8px">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="#9198a1"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688l-.011-.013-2.914-2.914-.013-.011Z"/></svg>
+                <strong id="committedFileName">index.html</strong>
+              </div>
+              <span style="color:var(--fg-muted)" id="committedFileMsg">Add files via upload</span>
+              <span style="color:var(--fg-muted)">now</span>
+            </div>
+          </div>
+
+          <div class="readme-cta">
+            <strong style="display:block;margin-bottom:6px;font-size:15px">Add a README</strong>
+            <p style="margin:0 0 12px;color:var(--fg-muted);font-size:13px">Help people interested in this repository understand your project.</p>
+            <button class="btn-gh primary sm" data-decor="true" type="button">Add a README</button>
+          </div>
+        </div>
+
+        <aside class="about-side">
+          <h4>About</h4>
+          <p>No description, website, or topics provided.</p>
+          <div class="about-meta">
+            <span>📈 Activity</span>
+            <span>☆ 0 stars</span>
+            <span>👁 0 watching</span>
+            <span>⑂ 0 forks</span>
+          </div>
+          <h4>Releases</h4>
+          <p style="font-style:normal;font-size:12px">No releases published</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 6 y 7: SETTINGS > GENERAL / PAGES -->
+  <section class="view" id="view-settings">
+    <div class="settings-grid">
+      <aside class="settings-nav" aria-label="Menú de configuración">
+        <button class="s-item active" id="navGeneral" type="button">⚙ General</button>
+        <div class="settings-group">Access</div>
+        <button class="s-item" data-decor="true" type="button">👥 Collaborators</button>
+        <button class="s-item" data-decor="true" type="button">🛡 Moderation</button>
+        <div class="settings-group">Code, planning, and automation</div>
+        <button class="s-item" data-decor="true" type="button">📏 Rulesets</button>
+        <button class="s-item" data-decor="true" type="button">🌿 Branches</button>
+        <button class="s-item" data-decor="true" type="button">🏷 Tags</button>
+        <button class="s-item" data-decor="true" type="button">▶ Actions</button>
+        <button class="s-item" data-decor="true" type="button">🔗 Webhooks</button>
+        <button class="s-item" id="navPages" type="button">📄 Pages</button>
+      </aside>
+
+      <div class="settings-main" id="settingsGeneralPane">
+        <h1>General</h1>
+        <h3>Repository name</h3>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+          <input class="input-gh js-repo-val" readonly value="feedback-escape-room-3d" style="width:280px">
+          <button class="btn-gh" data-decor="true" type="button">Rename</button>
+        </div>
+        <p style="color:var(--fg-muted);font-size:13px;margin-top:16px">
+          Para publicar tu HTML como sitio web gratuito, abre <strong>Pages</strong> en la barra lateral izquierda (sección <em>Code, planning, and automation</em>).
+        </p>
+      </div>
+
+      <div class="settings-main" id="settingsPagesPane" style="display:none">
+        <h1>GitHub Pages</h1>
+        <p style="color:var(--fg-muted);font-size:13px">
+          <a href="#pages-info" data-decor="true">GitHub Pages</a> is designed to host your personal, organization, or project pages from a GitHub repository.
+        </p>
+
+        <!-- Banner de estado de Pages (aparece tras Save) -->
+        <div class="pages-live-card" id="pagesStatusCard" style="display:none"></div>
+
+        <h2>Build and deployment</h2>
+        <h3>Source</h3>
+        <select class="select-gh" disabled>
+          <option selected>Deploy from a branch</option>
+        </select>
+
+        <h3>Branch</h3>
+        <p style="color:var(--fg-muted);font-size:13px;margin:4px 0 8px" id="branchHelperText">
+          GitHub Pages is currently disabled. Select a source below to enable GitHub Pages for this repository.
+        </p>
+        <div class="branch-controls">
+          <select class="select-gh" id="branchSelect" aria-label="Seleccionar rama">
+            <option value="none">None</option>
+            <option value="main">main</option>
+          </select>
+          <select class="select-gh" id="folderSelect" aria-label="Seleccionar carpeta" disabled>
+            <option value="/root">/ (root)</option>
+            <option value="/docs">/docs</option>
+          </select>
+          <button class="btn-gh" id="btnSavePages" type="button" disabled>Save</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 8: SITIO PUBLICADO EN VIVO -->
+  <section class="view" id="view-live">
+    <div class="live-preview-shell">
+      <div class="live-banner-ok">
+        <div>
+          <strong style="color:var(--success-fg);display:block;font-size:15px">🎉 ¡Sitio publicado en GitHub Pages!</strong>
+          <span style="font-size:13px;color:var(--fg-muted)">URL pública simulada: <code id="liveFinalUrl" style="color:#79c0ff">https://tu-usuario.github.io/feedback-escape-room-3d/</code></span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-gh sm" id="btnCopyLiveUrl" type="button">📋 Copiar URL</button>
+          <button class="btn-gh sm" id="btnBackToPages" type="button">← Volver a Settings &gt; Pages</button>
+          <button class="btn-gh primary sm" id="btnPracticeAgain" type="button">↻ Practicar de nuevo</button>
+        </div>
+      </div>
+
+      <div class="escape-mock">
+        <div class="escape-grid">
+          <div class="escape-left">
+            <small>THE FEEDBACK FILES / EXPEDIENTE CONFIDENCIAL</small>
+            <h2>Feedback<span>Escape</span>Room</h2>
+          </div>
+          <div class="escape-right">
+            <div style="font-family:Impact,'Arial Narrow Bold',sans-serif;font-size:26px;color:#fff">[ — ]</div>
+            <p>Son las 20:47. La oficina del piso 04 se ha cerrado con un bloqueo de seguridad y tú sigues dentro. La puerta solo se abrirá con un código de cuatro dígitos.</p>
+            <p>Cada dígito está oculto en un expediente sobre el arte de dar feedback efectivo.</p>
+            <div class="escape-meta">
+              <div><b>10 MIN</b>Tiempo límite</div>
+              <div><b>4 SALAS</b>Cuatro códigos</div>
+              <div><b>PISTAS</b>Cuestan 30 s</div>
+              <div><b>3D</b>Ratón, táctil o teclado</div>
+            </div>
+            <button class="escape-cta" type="button" id="btnDemoEscape">Entrar a la oficina <span>↗</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <h3>Lo que aprendiste en esta simulación</h3>
+        <ul class="summary-list">
+          <li><strong>Repositorio público en cuenta gratuita:</strong> GitHub Pages gratuito funciona con repositorios marcados como <em>Public</em>.</li>
+          <li><strong>Subida web sin terminal:</strong> Desde <em>uploading an existing file</em> y <em>Commit changes</em> puedes publicar sin instalar Git.</li>
+          <li><strong>La regla de <code>index.html</code>:</strong> Renombrar tu archivo principal a <code>index.html</code> hace que cargue automáticamente en la raíz de tu URL.</li>
+          <li><strong>Activar Pages:</strong> En <em>Settings &gt; Pages</em>, elegir la rama <code>main</code>, carpeta <code>/ (root)</code> y pulsar <em>Save</em> genera tu enlace público en <code>github.io</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Pill flotante sobre el elemento objetivo -->
+<div class="guide-hint-pill" id="guidePill">Haz clic aquí</div>
+
+<!-- Toast educativo -->
+<div class="sim-toast" id="simToast" role="status" aria-live="polite"></div>
+
+<!-- Panel flotante del tutorial guiado -->
+<aside class="tutor-panel" id="tutorPanel" aria-label="Tutorial guiado">
+  <div class="tutor-head" id="tutorHead" title="Arrastra para mover el panel">
+    <div class="tutor-head-left">
+      <span class="tutor-grip" aria-hidden="true">⠿</span>
+      <span class="tutor-step-badge" id="tutorStepBadge">Paso 1 / 9</span>
+      <span class="tutor-title" id="tutorTitle">Ir a crear repositorio</span>
+    </div>
+    <div class="tutor-head-btns">
+      <button class="sim-btn" id="tutorMoveBtn" type="button" title="Cambiar esquina">⇄</button>
+      <button class="sim-btn" id="tutorMinBtn" type="button" title="Minimizar/Expandir">▾</button>
+    </div>
+  </div>
+  <div class="tutor-body">
+    <div class="tutor-prog"><i id="tutorProgFill" style="width:11%"></i></div>
+    <div class="tutor-dots" id="tutorDots"></div>
+    <p class="tutor-desc" id="tutorDesc"></p>
+    <div class="tutor-why">
+      <strong>¿Por qué hacemos esto?</strong>
+      <span id="tutorWhy"></span>
+    </div>
+    <div class="tutor-actions">
+      <button class="sim-btn" id="tutorPrevBtn" type="button">← Anterior</button>
+      <button class="sim-btn active" id="tutorLocateBtn" type="button">🎯 Mostrar dónde hacer clic</button>
+    </div>
+  </div>
+</aside>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+
+  const state = {
+    step: 0, // 0..8 (9 pasos)
+    guided: true,
+    user: 'tu-usuario',
+    repoName: '',
+    visibility: 'public',
+    fileUploaded: false,
+    fileName: 'Feedback_Escape_Room_3D.html',
+    committed: false,
+    branch: 'none',
+    folder: '/root',
+    pagesState: 'idle', // idle | deploying | live
+    minimized: false,
+    panelManualPos: null,
+    panelCornerIdx: 0
+  };
+
+  const STEPS = [
+    {
+      title: 'Ir a crear un repositorio',
+      view: 'dashboard',
+      url: () => 'https://github.com/',
+      desc: 'Haz clic en el botón verde <strong>New</strong> (en <em>Top repositories</em>) o usa el menú <strong>+</strong> de la barra superior para crear un nuevo repositorio.',
+      why: 'Un repositorio es la carpeta en la nube donde vivirá tu página web.',
+      target: '#btnNewRepo',
+      pill: '1. Clic en New'
+    },
+    {
+      title: 'Nombrar y hacer público el repo',
+      view: 'new',
+      url: () => 'https://github.com/new',
+      desc: 'Escribe un nombre (o pulsa <strong>Usar feedback-escape-room-3d</strong>), deja marcada la opción <strong>Public</strong> y pulsa el botón verde <strong>Create repository</strong>.',
+      why: 'En una cuenta gratuita de GitHub, los sitios de GitHub Pages deben partir de un repositorio público.',
+      target: () => (!isValidRepoName(state.repoName) ? '#fillRepoNameBtn' : (state.visibility !== 'public' ? '[data-vis="public"]' : '#btnCreateRepo')),
+      pill: () => (!isValidRepoName(state.repoName) ? '2a. Elige un nombre' : (state.visibility !== 'public' ? '2b. Cambia a Public' : '2c. Clic en Create repository'))
+    },
+    {
+      title: 'Subir archivos desde el navegador',
+      view: 'empty',
+      url: () => `https://github.com/${state.user}/${repoSlug()}`,
+      desc: 'En la sección <em>Quick setup</em>, haz clic en el enlace azul <strong>uploading an existing file</strong>.',
+      why: 'Este enlace te permite subir archivos arrastrando o seleccionando desde tu computadora, sin usar consola ni comandos Git.',
+      target: '#btnGoUpload',
+      pill: '3. Clic en uploading an existing file'
+    },
+    {
+      title: 'Subir tu HTML y renombrarlo a index.html',
+      view: 'upload',
+      url: () => `https://github.com/${state.user}/${repoSlug()}/upload`,
+      desc: 'Haz clic en <strong>choose your files</strong> para cargar <code>Feedback_Escape_Room_3D.html</code> y luego pulsa <strong>Renombrar a index.html</strong>.',
+      why: 'GitHub Pages carga automáticamente el archivo llamado <code>index.html</code> al abrir la URL principal del sitio.',
+      target: () => (!state.fileUploaded ? '#btnChooseFiles' : '#btnRenameIndex'),
+      pill: () => (!state.fileUploaded ? '4a. Selecciona tu HTML' : '4b. Renombra a index.html')
+    },
+    {
+      title: 'Confirmar la subida (Commit)',
+      view: 'upload',
+      url: () => `https://github.com/${state.user}/${repoSlug()}/upload/main`,
+      desc: 'Con <code>index.html</code> listo en la lista, haz clic en el botón verde <strong>Commit changes</strong>.',
+      why: 'Hacer <em>commit</em> guarda definitivamente el archivo dentro de la rama principal (<code>main</code>) del repositorio.',
+      target: '#btnCommitChanges',
+      pill: '5. Clic en Commit changes'
+    },
+    {
+      title: 'Abrir Settings del repositorio',
+      view: 'code',
+      url: () => `https://github.com/${state.user}/${repoSlug()}`,
+      desc: 'Ya ves <code>index.html</code> publicado en tu repositorio. Ahora haz clic en la pestaña <strong>Settings</strong> arriba a la derecha.',
+      why: 'La activación de GitHub Pages se realiza desde la configuración propia de este repositorio.',
+      target: '#tabSettings',
+      pill: '6. Clic en Settings'
+    },
+    {
+      title: 'Entrar a la sección Pages',
+      view: 'settings',
+      subPane: 'general',
+      url: () => `https://github.com/${state.user}/${repoSlug()}/settings`,
+      desc: 'En el menú lateral izquierdo de <em>Settings</em>, haz clic en <strong>Pages</strong>.',
+      why: 'Ahí configuras desde qué rama y carpeta GitHub construirá y servirá tu página web.',
+      target: '#navPages',
+      pill: '7. Clic en Pages'
+    },
+    {
+      title: 'Elegir rama main y guardar',
+      view: 'settings',
+      subPane: 'pages',
+      url: () => `https://github.com/${state.user}/${repoSlug()}/settings/pages`,
+      desc: 'En <em>Branch</em>, cambia <strong>None</strong> por <strong>main</strong>, confirma que la carpeta sea <strong>/ (root)</strong> y haz clic en <strong>Save</strong>.',
+      why: 'Le indicas a GitHub Pages que publique el contenido de la raíz (<code>/root</code>) donde guardaste <code>index.html</code>.',
+      target: () => (state.branch !== 'main' ? '#branchSelect' : '#btnSavePages'),
+      pill: () => (state.branch !== 'main' ? '8a. Elige rama main' : '8b. Clic en Save')
+    },
+    {
+      title: 'Abrir tu enlace público en vivo',
+      view: 'settings',
+      subPane: 'pages',
+      url: () => `https://github.com/${state.user}/${repoSlug()}/settings/pages`,
+      desc: '¡Listo! En cuanto aparezca el aviso <em>Your site is live at...</em>, haz clic en el botón <strong>Visit site</strong> para ver tu página publicada.',
+      why: 'GitHub tarda unos segundos en construir la primera versión. Al terminar, tu web queda accesible en cualquier navegador.',
+      target: '#btnVisitSite',
+      pill: '9. Clic en Visit site'
+    }
+  ];
+
+  function repoSlug() {
+    return (state.repoName || 'feedback-escape-room-3d').trim();
+  }
+
+  function isValidRepoName(name) {
+    return /^[a-zA-Z0-9._-]{2,60}$/.test((name || '').trim());
+  }
+
+  function liveUrl() {
+    return `https://${state.user}.github.io/${repoSlug()}/`;
+  }
+
+  let toastTimer = null;
+  function showToast(msg, ok = false) {
+    const el = $('#simToast');
+    el.textContent = msg;
+    el.className = 'sim-toast show' + (ok ? ' ok' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  function syncTextBindings() {
+    $$('.js-user').forEach(el => { el.textContent = state.user; });
+    $$('.js-repo').forEach(el => { el.textContent = repoSlug(); });
+    $$('.js-repo-val').forEach(el => { el.value = repoSlug(); });
+    $('#avatarBadge').textContent = state.user.slice(0, 2).toUpperCase();
+    $$('.js-avatar-sm').forEach(el => { el.textContent = (state.user[0] || 'T').toUpperCase(); });
+    $('#qsGitUrl').value = `https://github.com/${state.user}/${repoSlug()}.git`;
+    $('#qsCliPre').textContent =
+`echo "# ${repoSlug()}" >> README.md
+git init
+git add README.md
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/${state.user}/${repoSlug()}.git
+git push -u origin main`;
+    $('#liveFinalUrl').textContent = liveUrl();
+  }
+
+  function showView(viewId, subPane = null) {
+    $$('.view').forEach(v => v.classList.remove('active'));
+    const target = $(`#view-${viewId}`);
+    if (target) target.classList.add('active');
+
+    const inRepo = ['empty', 'upload', 'code', 'settings'].includes(viewId);
+    $('#repoNav').style.display = inRepo ? 'flex' : 'none';
+
+    if (viewId === 'dashboard') {
+      $('#ghCrumb').innerHTML = '<strong>Dashboard</strong>';
+      $('#simUrl').textContent = 'https://github.com/';
+    } else if (viewId === 'new') {
+      $('#ghCrumb').innerHTML = '<strong>New repository</strong>';
+      $('#simUrl').textContent = 'https://github.com/new';
+    } else if (viewId === 'live') {
+      $('#ghCrumb').innerHTML = `<span>${state.user}</span><span class="sep">/</span><strong>${repoSlug()}</strong>`;
+      $('#simUrl').textContent = liveUrl();
+    } else {
+      $('#ghCrumb').innerHTML = `<span>${state.user}</span><span class="sep">/</span><strong>${repoSlug()}</strong>`;
+    }
+
+    // Tabs
+    $('#tabCode').classList.toggle('active', viewId !== 'settings');
+    $('#tabSettings').classList.toggle('active', viewId === 'settings');
+
+    if (viewId === 'settings') {
+      const pane = subPane || 'general';
+      $('#settingsGeneralPane').style.display = pane === 'general' ? 'block' : 'none';
+      $('#settingsPagesPane').style.display = pane === 'pages' ? 'block' : 'none';
+      $('#navGeneral').classList.toggle('active', pane === 'general');
+      $('#navPages').classList.toggle('active', pane === 'pages');
+      $('#simUrl').textContent = pane === 'pages'
+        ? `https://github.com/${state.user}/${repoSlug()}/settings/pages`
+        : `https://github.com/${state.user}/${repoSlug()}/settings`;
+    } else if (viewId === 'empty') {
+      $('#simUrl').textContent = `https://github.com/${state.user}/${repoSlug()}`;
+    } else if (viewId === 'upload') {
+      $('#simUrl').textContent = `https://github.com/${state.user}/${repoSlug()}/upload`;
+    } else if (viewId === 'code') {
+      $('#simUrl').textContent = `https://github.com/${state.user}/${repoSlug()}`;
+    }
+  }
+
+  function renderUploadState() {
+    const list = $('#uploadedList');
+    const callout = $('#renameCallout');
+    const commitBtn = $('#btnCommitChanges');
+
+    if (!state.fileUploaded) {
+      list.innerHTML = '';
+      callout.style.display = 'none';
+      commitBtn.disabled = true;
+      return;
+    }
+
+    const isIndex = state.fileName.toLowerCase() === 'index.html';
+    list.innerHTML = `
+      <div class="file-pill">
+        <div class="file-pill-left">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#9198a1"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Z"/></svg>
+          <strong>${escapeHtml(state.fileName)}</strong>
+          <span style="font-size:12px;color:${isIndex ? 'var(--success-fg)' : 'var(--warn-fg)'}">
+            ${isIndex ? '✓ Listo como página principal' : 'Archivo HTML cargado (76 KB)'}
+          </span>
+        </div>
+        <button class="btn-gh sm" id="btnRemoveUpload" type="button" title="Quitar archivo">✕</button>
+      </div>`;
+
+    $('#btnRemoveUpload').onclick = () => {
+      state.fileUploaded = false;
+      state.fileName = 'Feedback_Escape_Room_3D.html';
+      state.step = Math.min(state.step, 3);
+      renderUploadState();
+      renderTutor();
+    };
+
+    callout.style.display = 'flex';
+    if (isIndex) {
+      callout.classList.add('ok');
+      $('#renameTitle').textContent = '✓ Archivo configurado como index.html';
+      $('#renameDesc').textContent = 'Perfecto. GitHub Pages cargará este archivo automáticamente al abrir la URL principal.';
+      $('#btnRenameIndex').style.display = 'none';
+      commitBtn.disabled = false;
+    } else {
+      callout.classList.remove('ok');
+      $('#renameTitle').textContent = `⚠️ Tu archivo se llama ${state.fileName}`;
+      $('#renameDesc').innerHTML = 'GitHub Pages busca automáticamente <code>index.html</code> como página principal. Renómbralo antes de guardar.';
+      $('#btnRenameIndex').style.display = 'inline-flex';
+      commitBtn.disabled = true;
+    }
+  }
+
+  function renderPagesStatus() {
+    const card = $('#pagesStatusCard');
+    if (state.pagesState === 'idle') {
+      card.style.display = 'none';
+      $('#branchHelperText').textContent = 'GitHub Pages is currently disabled. Select a source below to enable GitHub Pages for this repository.';
+      return;
+    }
+    card.style.display = 'block';
+    if (state.pagesState === 'deploying') {
+      card.className = 'pages-live-card deploying';
+      card.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="spinner"></span>
+          <strong>GitHub Actions está construyendo y publicando tu sitio desde la rama <code>main</code>...</strong>
+        </div>
+        <p style="margin:6px 0 0;color:var(--fg-muted);font-size:12px">En la vida real este paso suele tardar entre 15 y 45 segundos.</p>`;
+      $('#branchHelperText').innerHTML = 'Your GitHub Pages site is currently being built from the <code>main</code> branch.';
+    } else {
+      card.className = 'pages-live-card ready';
+      card.innerHTML = `
+        <div style="font-size:15px">
+          <strong>Your site is live at</strong>
+          <a href="#live" id="linkLiveBanner" style="word-break:break-all;margin-left:4px">${liveUrl()}</a>
+        </div>
+        <div style="font-size:12px;color:var(--fg-muted);margin-top:4px">
+          Last deployed by <strong>${escapeHtml(state.user)}</strong> just now
+        </div>
+        <div class="pages-live-actions">
+          <button class="btn-gh" id="btnVisitSite" type="button">↗ Visit site</button>
+          <button class="btn-gh danger" id="btnUnpublishSim" type="button">Unpublish site</button>
+        </div>`;
+      $('#branchHelperText').innerHTML = 'Your GitHub Pages site is currently being built from the <code>main</code> branch.';
+      $('#linkLiveBanner').onclick = (e) => { e.preventDefault(); openLiveSite(); };
+      $('#btnVisitSite').onclick = openLiveSite;
+      $('#btnUnpublishSim').onclick = () => {
+        state.pagesState = 'idle';
+        state.branch = 'none';
+        $('#branchSelect').value = 'none';
+        $('#folderSelect').disabled = true;
+        $('#btnSavePages').disabled = true;
+        state.step = 7;
+        renderPagesStatus();
+        renderTutor();
+      };
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function getActiveTargetEl() {
+    const activeView = $('.view.active');
+    if (activeView && activeView.id === 'view-live') return null;
+    const s = STEPS[state.step];
+    if (!s) return null;
+    const sel = typeof s.target === 'function' ? s.target() : s.target;
+    const el = sel ? $(sel) : null;
+    return el && el.offsetParent !== null ? el : null;
+  }
+
+  function overlapArea(a, b, pad = 0) {
+    const x = Math.max(0, Math.min(a.right, b.right + pad) - Math.max(a.left, b.left - pad));
+    const y = Math.max(0, Math.min(a.bottom, b.bottom + pad) - Math.max(a.top, b.top - pad));
+    return x * y;
+  }
+
+  function getTutorCorners(pw, ph) {
+    const minX = 12;
+    const minY = window.innerWidth <= 860 ? 58 : 104;
+    const maxX = Math.max(minX, window.innerWidth - pw - 12);
+    const maxY = Math.max(minY, window.innerHeight - ph - 12);
+    return {
+      minX, minY, maxX, maxY,
+      corners: [
+        { x: minX, y: maxY }, // inferior izquierda
+        { x: maxX, y: minY }, // superior derecha
+        { x: maxX, y: maxY }, // inferior derecha
+        { x: minX, y: minY }  // superior izquierda
+      ]
+    };
+  }
+
+  function getActionRects(activeEl) {
+    const selectors = [
+      '#btnNewRepo', '#fillRepoNameBtn', '#btnCreateRepo', '#btnGoUpload',
+      '#btnChooseFiles', '#btnRenameIndex', '#btnCommitChanges', '#tabSettings',
+      '#navPages', '#branchSelect', '#btnSavePages', '#btnVisitSite',
+      '.vis-btn', '.btn-gh.primary', '#btnCopyLiveUrl', '#btnPracticeAgain'
+    ];
+    const rects = [];
+    selectors.forEach(sel => {
+      $$(sel).forEach(el => {
+        if (el !== activeEl && el.offsetParent !== null) {
+          rects.push(el.getBoundingClientRect());
+        }
+      });
+    });
+    return rects;
+  }
+
+  function positionTutorPanel(forceAuto = false) {
+    const panel = $('#tutorPanel');
+    if (!panel || panel.classList.contains('dragging')) return;
+
+    const pw = panel.offsetWidth || 320;
+    const ph = panel.offsetHeight || 220;
+    const { minX, minY, maxX, maxY, corners } = getTutorCorners(pw, ph);
+
+    const activeEl = getActiveTargetEl();
+    const targetRect = activeEl ? activeEl.getBoundingClientRect() : null;
+    const pillEl = $('#guidePill');
+    const pillRect = pillEl && pillEl.classList.contains('show') ? pillEl.getBoundingClientRect() : null;
+
+    if (state.panelManualPos && !forceAuto) {
+      const mx = Math.max(minX, Math.min(maxX, state.panelManualPos.x));
+      const my = Math.max(minY, Math.min(maxY, state.panelManualPos.y));
+      const manualBox = { left: mx, top: my, right: mx + pw, bottom: my + ph };
+      const hitsTarget = targetRect && overlapArea(manualBox, targetRect, 24) > 0;
+      const hitsPill = pillRect && overlapArea(manualBox, pillRect, 8) > 0;
+      if (!hitsTarget && !hitsPill) {
+        panel.style.left = mx + 'px';
+        panel.style.top = my + 'px';
+        return;
+      }
+      state.panelManualPos = null;
+    }
+
+    const actionRects = getActionRects(activeEl);
+    let bestIdx = 0;
+    let bestScore = Infinity;
+
+    corners.forEach((c, idx) => {
+      const box = { left: c.x, top: c.y, right: c.x + pw, bottom: c.y + ph };
+      let score = idx * 0.1; // desempate ligero: prioriza esquinas menos intrusivas
+      if (targetRect) score += overlapArea(box, targetRect, 28) * 100;
+      if (pillRect) score += overlapArea(box, pillRect, 12) * 80;
+      actionRects.forEach(ar => { score += overlapArea(box, ar, 8); });
+      if (score < bestScore) {
+        bestScore = score;
+        bestIdx = idx;
+      }
+    });
+
+    state.panelCornerIdx = bestIdx;
+    panel.style.left = corners[bestIdx].x + 'px';
+    panel.style.top = corners[bestIdx].y + 'px';
+  }
+
+  function cycleTutorCorner() {
+    const panel = $('#tutorPanel');
+    const pw = panel.offsetWidth || 320;
+    const ph = panel.offsetHeight || 220;
+    const { corners } = getTutorCorners(pw, ph);
+    const activeEl = getActiveTargetEl();
+    const targetRect = activeEl ? activeEl.getBoundingClientRect() : null;
+
+    state.panelManualPos = null;
+    for (let offset = 1; offset <= corners.length; offset++) {
+      const idx = (state.panelCornerIdx + offset) % corners.length;
+      const c = corners[idx];
+      const box = { left: c.x, top: c.y, right: c.x + pw, bottom: c.y + ph };
+      if (!targetRect || overlapArea(box, targetRect, 20) === 0 || offset === corners.length) {
+        state.panelCornerIdx = idx;
+        panel.style.left = c.x + 'px';
+        panel.style.top = c.y + 'px';
+        return;
+      }
+    }
+  }
+
+  function updateGuideHighlight() {
+    $$('.guide-target').forEach(el => el.classList.remove('guide-target'));
+    const pill = $('#guidePill');
+    pill.classList.remove('show');
+
+    const el = getActiveTargetEl();
+    if (!el) {
+      positionTutorPanel();
+      return;
+    }
+
+    const s = STEPS[state.step];
+    el.classList.add('guide-target');
+    const r = el.getBoundingClientRect();
+    const label = typeof s.pill === 'function' ? s.pill() : s.pill;
+    pill.textContent = label;
+    pill.style.left = Math.max(8, Math.min(window.innerWidth - 220, r.left)) + 'px';
+    pill.style.top = Math.max(46, r.top - 28) + 'px';
+    pill.classList.add('show');
+    positionTutorPanel();
+  }
+
+  function renderTutor() {
+    const total = STEPS.length;
+    const idx = Math.min(state.step, total - 1);
+    const s = STEPS[idx];
+    const inLive = $('#view-live').classList.contains('active');
+
+    $('#tutorStepBadge').textContent = inLive ? '¡Completado!' : `Paso ${idx + 1} / ${total}`;
+    $('#tutorTitle').textContent = inLive ? 'Sitio publicado en vivo' : s.title;
+    $('#tutorProgFill').style.width = (inLive ? 100 : Math.round(((idx + 1) / total) * 100)) + '%';
+
+    $('#tutorDesc').innerHTML = inLive
+      ? `Has completado todo el flujo real para publicar un HTML en <strong>GitHub Pages</strong> sin usar terminal. Tu URL simulada es <code>${liveUrl()}</code>.`
+      : s.desc;
+    $('#tutorWhy').innerHTML = inLive
+      ? 'Ya conoces el flujo completo: repositorio público → subir como <code>index.html</code> → <em>Settings &gt; Pages</em> → <code>main / (root)</code>.'
+      : s.why;
+
+    const dots = $('#tutorDots');
+    dots.innerHTML = STEPS.map((st, i) => {
+      const cls = inLive || i < idx ? 'done' : (i === idx ? 'curr' : '');
+      return `<button type="button" class="t-dot ${cls}" data-jump="${i}" title="Paso ${i + 1}: ${st.title}"></button>`;
+    }).join('');
+
+    dots.querySelectorAll('.t-dot').forEach(btn => {
+      btn.onclick = () => {
+        const targetStep = Number(btn.dataset.jump);
+        if (!state.guided || targetStep <= state.step) {
+          jumpToStep(targetStep);
+        } else {
+          showToast('Completa el paso actual o desactiva el Modo Guiado para saltar libremente.');
+        }
+      };
+    });
+
+    $('#tutorPrevBtn').disabled = idx === 0 && !inLive;
+    requestAnimationFrame(updateGuideHighlight);
+  }
+
+  function jumpToStep(stepIndex) {
+    state.step = stepIndex;
+    const s = STEPS[stepIndex];
+    if (stepIndex >= 2 && !isValidRepoName(state.repoName)) {
+      state.repoName = 'feedback-escape-room-3d';
+      $('#repoNameInput').value = state.repoName;
+      validateRepoInput();
+    }
+    if (stepIndex >= 4) {
+      state.fileUploaded = true;
+      state.fileName = 'index.html';
+      renderUploadState();
+    }
+    if (stepIndex >= 5) {
+      state.committed = true;
+    }
+    if (stepIndex === 8) {
+      state.branch = 'main';
+      $('#branchSelect').value = 'main';
+      $('#folderSelect').disabled = false;
+      $('#btnSavePages').disabled = false;
+      state.pagesState = 'live';
+      renderPagesStatus();
+    }
+    syncTextBindings();
+    showView(s.view, s.subPane || null);
+    renderTutor();
+  }
+
+  function validateRepoInput() {
+    const val = $('#repoNameInput').value.trim();
+    state.repoName = val;
+    const avail = $('#repoAvail');
+    const createBtn = $('#btnCreateRepo');
+
+    if (!val) {
+      avail.className = 'repo-avail';
+      avail.textContent = '';
+      createBtn.disabled = true;
+    } else if (!isValidRepoName(val)) {
+      avail.className = 'repo-avail err';
+      avail.textContent = '✕ Usa solo letras, números, guiones (-) o puntos (mín. 2 caracteres).';
+      createBtn.disabled = true;
+    } else {
+      avail.className = 'repo-avail ok';
+      avail.textContent = `✓ ${val} is available.`;
+      createBtn.disabled = state.visibility !== 'public';
+    }
+    syncTextBindings();
+    updateGuideHighlight();
+  }
+
+  function goCreateRepoScreen() {
+    $('#plusMenu').classList.remove('open');
+    state.step = Math.max(state.step, 1);
+    showView('new');
+    renderTutor();
+  }
+
+  function openLiveSite() {
+    showView('live');
+    renderTutor();
+    showToast('¡Enhorabuena! Completaste el despliegue en GitHub Pages.', true);
+  }
+
+  function resetSimulator() {
+    state.step = 0;
+    state.repoName = '';
+    state.visibility = 'public';
+    state.fileUploaded = false;
+    state.fileName = 'Feedback_Escape_Room_3D.html';
+    state.committed = false;
+    state.branch = 'none';
+    state.pagesState = 'idle';
+    state.panelManualPos = null;
+    $('#repoNameInput').value = '';
+    $('#repoAvail').textContent = '';
+    $('#btnCreateRepo').disabled = true;
+    $$('.vis-btn').forEach(b => b.classList.toggle('selected', b.dataset.vis === 'public'));
+    $('#visAlert').classList.remove('show');
+    $('#branchSelect').value = 'none';
+    $('#folderSelect').disabled = true;
+    $('#btnSavePages').disabled = true;
+    renderUploadState();
+    renderPagesStatus();
+    syncTextBindings();
+    showView('dashboard');
+    renderTutor();
+    showToast('Simulación reiniciada al Paso 1.', true);
+  }
+
+  /* ===== Eventos ===== */
+  $('#simUserInput').addEventListener('input', e => {
+    const cleaned = e.target.value.replace(/[^a-zA-Z0-9-]/g, '') || 'tu-usuario';
+    state.user = cleaned;
+    syncTextBindings();
+    if ($('#view-settings').classList.contains('active') && $('#settingsPagesPane').style.display === 'block') {
+      renderPagesStatus();
+    }
+  });
+
+  $('#modeBtn').onclick = () => {
+    state.guided = !state.guided;
+    document.body.classList.toggle('free-mode', !state.guided);
+    $('#modeBtn').classList.toggle('active', state.guided);
+    $('#modeBtn').textContent = state.guided ? 'Modo Guiado: ON' : 'Práctica Libre';
+    renderTutor();
+  };
+
+  $('#resetBtn').onclick = resetSimulator;
+
+  $('#plusBtn').onclick = e => {
+    e.stopPropagation();
+    $('#plusMenu').classList.toggle('open');
+  };
+  document.addEventListener('click', () => $('#plusMenu').classList.remove('open'));
+  $('#menuNewRepo').onclick = goCreateRepoScreen;
+  $('#btnNewRepo').onclick = goCreateRepoScreen;
+  $('#dashShortcutNew').onclick = goCreateRepoScreen;
+
+  $('#logoHome').onclick = e => {
+    e.preventDefault();
+    if (state.guided && state.step > 0) {
+      showToast('Estás en medio de la guía. Usa el botón Reiniciar si quieres volver al inicio.');
+      return;
+    }
+    showView('dashboard');
+    renderTutor();
+  };
+
+  $('#fillRepoNameBtn').onclick = () => {
+    $('#repoNameInput').value = 'feedback-escape-room-3d';
+    validateRepoInput();
+  };
+  $('#repoNameInput').addEventListener('input', validateRepoInput);
+
+  $$('.vis-btn').forEach(btn => {
+    btn.onclick = () => {
+      state.visibility = btn.dataset.vis;
+      $$('.vis-btn').forEach(b => b.classList.toggle('selected', b === btn));
+      $('#visAlert').classList.toggle('show', state.visibility !== 'public');
+      validateRepoInput();
+    };
+  });
+
+  $('#btnCreateRepo').onclick = () => {
+    if (!isValidRepoName(state.repoName) || state.visibility !== 'public') return;
+    state.step = 2;
+    syncTextBindings();
+    showView('empty');
+    renderTutor();
+  };
+
+  $('#btnGoUpload').onclick = () => {
+    state.step = 3;
+    showView('upload');
+    renderUploadState();
+    renderTutor();
+  };
+
+  // Subida simulada o real de HTML
+  $('#btnChooseFiles').onclick = () => {
+    state.fileUploaded = true;
+    state.fileName = 'Feedback_Escape_Room_3D.html';
+    renderUploadState();
+    renderTutor();
+    showToast('Archivo Feedback_Escape_Room_3D.html cargado. Ahora renómbralo a index.html.', true);
+  };
+
+  const dz = $('#dropzone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    state.fileUploaded = true;
+    state.fileName = f ? f.name : 'Feedback_Escape_Room_3D.html';
+    renderUploadState();
+    renderTutor();
+  });
+
+  $('#btnRenameIndex').onclick = () => {
+    state.fileName = 'index.html';
+    state.step = 4;
+    renderUploadState();
+    renderTutor();
+    showToast('¡Renombrado a index.html! Ya puedes hacer Commit changes.', true);
+  };
+
+  $('#btnCancelUpload').onclick = () => {
+    showView(state.committed ? 'code' : 'empty');
+    renderTutor();
+  };
+
+  $('#btnCommitChanges').onclick = () => {
+    if (!state.fileUploaded || state.fileName.toLowerCase() !== 'index.html') return;
+    state.committed = true;
+    state.step = 5;
+    $('#commitSummary').textContent = $('#commitMsgInput').value.trim() || 'Add files via upload';
+    $('#committedFileMsg').textContent = $('#commitSummary').textContent;
+    showView('code');
+    renderTutor();
+  };
+
+  $('#tabCode').onclick = () => {
+    showView(state.committed ? 'code' : 'empty');
+    renderTutor();
+  };
+
+  $('#tabSettings').onclick = () => {
+    if (state.step === 5) state.step = 6;
+    showView('settings', state.step >= 7 ? 'pages' : 'general');
+    renderTutor();
+  };
+
+  $('#navGeneral').onclick = () => {
+    showView('settings', 'general');
+    renderTutor();
+  };
+
+  $('#navPages').onclick = () => {
+    if (state.step === 6) state.step = 7;
+    showView('settings', 'pages');
+    renderPagesStatus();
+    renderTutor();
+  };
+
+  $('#branchSelect').addEventListener('change', e => {
+    state.branch = e.target.value;
+    const isMain = state.branch === 'main';
+    $('#folderSelect').disabled = !isMain;
+    $('#btnSavePages').disabled = !isMain;
+    updateGuideHighlight();
+  });
+
+  $('#btnSavePages').onclick = () => {
+    if (state.branch !== 'main') return;
+    state.pagesState = 'deploying';
+    state.step = 8;
+    renderPagesStatus();
+    renderTutor();
+    setTimeout(() => {
+      if (state.pagesState === 'deploying') {
+        state.pagesState = 'live';
+        renderPagesStatus();
+        renderTutor();
+        showToast('¡Tu sitio ya está activo en GitHub Pages!', true);
+      }
+    }, 1600);
+  };
+
+  $('#btnBackToPages').onclick = () => {
+    showView('settings', 'pages');
+    renderPagesStatus();
+    renderTutor();
+  };
+
+  $('#btnCopyLiveUrl').onclick = () => {
+    if (navigator.clipboard) navigator.clipboard.writeText(liveUrl()).catch(() => {});
+    showToast(`URL copiada: ${liveUrl()}`, true);
+  };
+
+  $('#btnPracticeAgain').onclick = resetSimulator;
+  $('#btnDemoEscape').onclick = () => showToast('Vista previa simulada de Feedback Escape Room 3D funcionando en GitHub Pages.', true);
+
+  // Botones decorativos
+  $$('[data-decor="true"]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      if (state.guided) {
+        const s = STEPS[state.step];
+        showToast(`En este paso no necesitas ese botón: ${s.title}.`);
+      }
+    });
+  });
+
+  // Controles y arrastre del panel tutorial
+  $('#tutorMoveBtn').onclick = cycleTutorCorner;
+  $('#tutorMinBtn').onclick = () => {
+    state.minimized = !state.minimized;
+    $('#tutorPanel').classList.toggle('minimized', state.minimized);
+    $('#tutorMinBtn').textContent = state.minimized ? '▴' : '▾';
+    requestAnimationFrame(() => positionTutorPanel());
+  };
+  $('#tutorPrevBtn').onclick = () => {
+    if ($('#view-live').classList.contains('active')) {
+      showView('settings', 'pages');
+      renderTutor();
+      return;
+    }
+    if (state.step > 0) jumpToStep(state.step - 1);
+  };
+  $('#tutorLocateBtn').onclick = () => {
+    const el = getActiveTargetEl();
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => { updateGuideHighlight(); positionTutorPanel(true); }, 260);
+    }
+  };
+
+  // Arrastre libre con el puntero desde la cabecera del panel
+  (() => {
+    const panel = $('#tutorPanel');
+    const head = $('#tutorHead');
+    let drag = null;
+
+    head.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      const r = panel.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId };
+      panel.classList.add('dragging');
+      if (head.setPointerCapture) head.setPointerCapture(e.pointerId);
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const pw = panel.offsetWidth || 320;
+      const ph = panel.offsetHeight || 220;
+      const minY = window.innerWidth <= 860 ? 52 : 96;
+      const nx = Math.max(8, Math.min(window.innerWidth - pw - 8, e.clientX - drag.dx));
+      const ny = Math.max(minY, Math.min(window.innerHeight - ph - 8, e.clientY - drag.dy));
+      panel.style.left = nx + 'px';
+      panel.style.top = ny + 'px';
+      state.panelManualPos = { x: nx, y: ny };
+    });
+
+    const stopDrag = () => {
+      if (!drag) return;
+      drag = null;
+      panel.classList.remove('dragging');
+    };
+    window.addEventListener('pointerup', stopDrag);
+    window.addEventListener('pointercancel', stopDrag);
+  })();
+
+  let rafScroll = 0;
+  const scheduleReposition = () => {
+    if (rafScroll) return;
+    rafScroll = requestAnimationFrame(() => {
+      rafScroll = 0;
+      updateGuideHighlight();
+    });
+  };
+  window.addEventListener('resize', scheduleReposition);
+  window.addEventListener('scroll', scheduleReposition, true);
+
+  syncTextBindings();
+  showView('dashboard');
+  renderTutor();
+})();
+</script>
+</body>
+</html>
